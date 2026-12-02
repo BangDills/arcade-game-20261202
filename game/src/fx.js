@@ -52,4 +52,5 @@ export function updateFx(world, dt) {
   world.rimFlash = Math.max(0, world.rimFlash - dt * 3.2);
   world.chipFlash = Math.max(0, world.chipFlash - dt * 2.4);
   world.surgeFlash = Math.max(0, world.surgeFlash - dt * 2.4);
+  if (world.hitShock) world.hitShock.t = Math.max(0, world.hitShock.t - dt * 2.2);
 }

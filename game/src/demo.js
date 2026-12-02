@@ -99,7 +99,7 @@ export function stagePlay(world) {
 
   float(world, 700, 306, 'PERFECT +120', C.rimHot, 16);
   float(world, 470, 478, 'GRAZE +240', C.good, 14);
-  float(world, 846, 536, '+540', C.friendly, 16);
+  float(world, 846, 536, 'BANK +180', C.friendly, 16);
   world.floats[0].life = 0.75;
   world.floats[0].max = 1.1;
   world.floats[1].life = 0.85;

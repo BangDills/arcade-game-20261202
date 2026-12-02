@@ -10,10 +10,10 @@ export const SUN = {
 };
 
 export const SHIELD = {
-  r: 66,
-  half: 0.5,
+  r: 74,
+  half: 0.52,
   keyTurn: 3.6,
-  band: 18,
+  band: 20,
 };
 
 export const ORBIT = { rx: 520, ry: 268 };
@@ -56,18 +56,18 @@ export const WAVE_NAMES = [
 ];
 
 export const HUSK_TYPES = {
-  drone: { r: 22, hp: 1, interval: 2.6, tele: 0.55, speed: 1.0 },
-  fan: { r: 24, hp: 1, interval: 3.2, tele: 0.7, speed: 0.95 },
-  spiral: { r: 24, hp: 2, interval: 2.15, tele: 0.5, speed: 1.0 },
-  dart: { r: 20, hp: 1, interval: 2.0, tele: 0.42, speed: 1.45 },
-  heavy: { r: 30, hp: 4, interval: 3.6, tele: 0.9, speed: 0.72 },
+  drone: { r: 22, hp: 1, interval: 2.2, tele: 0.55, speed: 1.0 },
+  fan: { r: 24, hp: 1, interval: 2.7, tele: 0.7, speed: 0.95 },
+  spiral: { r: 24, hp: 2, interval: 1.85, tele: 0.5, speed: 1.0 },
+  dart: { r: 20, hp: 1, interval: 1.7, tele: 0.42, speed: 1.45 },
+  heavy: { r: 30, hp: 4, interval: 3.2, tele: 0.9, speed: 0.72 },
 };
 
 // Wave n: how fast its shards travel, how tightly it fires, and how many husks.
 export function tuning(wave) {
   return {
-    speed: 172 + Math.min(150, wave * 9),
-    fire: Math.max(0.58, 1 - wave * 0.035),
+    speed: 176 + Math.min(150, wave * 9),
+    fire: Math.max(0.6, 1 - wave * 0.032),
     count: Math.min(8, 2 + Math.floor(wave * 0.7)),
   };
 }

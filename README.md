@@ -22,10 +22,11 @@ requests, no assets: every sprite, particle and sound is generated in code.
 ## The one rule, and the depth under it
 
 A shard that touches the rim is reflected. Hit it with the rim's centre and it is a **perfect**
-return (double damage, white flash). Hit it with an edge and it banks up to 47°, so you can
-steer it into a husk. Shards that pass within 38 units of the sun without touching it pay a
-**graze** bonus — the riskiest points in the game. Every deflect and graze grows the chain;
-every six chain links raise the multiplier, up to ×8. Getting hit breaks the chain.
+return (double damage, white flash). Hit it with an edge and it banks up to 47°, scores a
+**BANK** bonus, and can punch through a husk into the next one. Shards that pass within 42 units
+of the sun without touching it pay a **graze** bonus — the riskiest points in the game. Every
+deflect and graze grows the chain; every six chain links raise the multiplier, up to ×8.
+Getting hit breaks the chain.
 
 Husks telegraph every shot with a dashed aim line and a closing ring. Waves rotate one anchor
 pattern (drone, fan, spiral, dart, heavy) through a growing mix, so each tide is readable and

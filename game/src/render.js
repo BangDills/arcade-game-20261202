@@ -145,6 +145,15 @@ function drawHusks(ctx, world, now) {
     const r = h.r * scale;
     const toSun = Math.atan2(world.sun.y - p.y, world.sun.x - p.x);
 
+    const halo = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r * 2.7);
+    halo.addColorStop(0, 'rgba(166,139,255,0.22)');
+    halo.addColorStop(0.55, 'rgba(166,139,255,0.07)');
+    halo.addColorStop(1, 'rgba(166,139,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r * 2.7, 0, TAU);
+    ctx.fill();
+
     if (h.charge > 0) {
       const prog = Math.max(0, Math.min(1, 1 - h.charge / h.tele));
       ctx.save();
@@ -183,10 +192,16 @@ function drawHusks(ctx, world, now) {
       else ctx.lineTo(x, y);
     }
     ctx.closePath();
-    ctx.fillStyle = 'rgba(24,18,48,0.92)';
+    ctx.fillStyle = 'rgba(36,27,70,0.95)';
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = h.flash > 0 ? '#ffffff' : 'rgba(166,139,255,0.8)';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = h.flash > 0 ? '#ffffff' : 'rgba(190,170,255,0.92)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 6, 0, TAU);
+    ctx.strokeStyle = 'rgba(166,139,255,0.18)';
+    ctx.lineWidth = 1;
     ctx.stroke();
 
     ctx.beginPath();
@@ -198,6 +213,11 @@ function drawHusks(ctx, world, now) {
     ctx.strokeStyle = h.flash > 0 ? '#ffffff' : C.violet;
     ctx.fillStyle = h.flash > 0 ? '#ffffff' : C.violet;
     ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.12, 0, TAU);
+    ctx.fillStyle = 'rgba(220,210,255,0.85)';
+    ctx.fill();
+    ctx.fillStyle = h.flash > 0 ? '#ffffff' : C.violet;
     if (h.type === 'fan') {
       for (const off of [-0.42, 0, 0.42]) {
         ctx.beginPath();
@@ -250,8 +270,8 @@ function drawShards(ctx, world) {
     ctx.strokeStyle = color;
     for (let i = 1; i < s.trail.length; i++) {
       const t = 1 - i / s.trail.length;
-      ctx.globalAlpha = t * 0.3;
-      ctx.lineWidth = Math.max(0.6, s.r * 1.5 * t);
+      ctx.globalAlpha = t * 0.38;
+      ctx.lineWidth = Math.max(0.7, s.r * 1.8 * t);
       ctx.beginPath();
       ctx.moveTo(s.trail[i - 1].x, s.trail[i - 1].y);
       ctx.lineTo(s.trail[i].x, s.trail[i].y);
@@ -323,8 +343,14 @@ function drawShield(ctx, world) {
 
   ctx.beginPath();
   ctx.arc(0, 0, R, a - half, a + half);
-  ctx.strokeStyle = 'rgba(100,240,255,0.06)';
+  ctx.strokeStyle = 'rgba(100,240,255,0.07)';
   ctx.lineWidth = 26;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, R, a - half, a + half);
+  ctx.strokeStyle = 'rgba(100,240,255,0.14)';
+  ctx.lineWidth = 18;
   ctx.stroke();
 
   if (world.rimFlash > 0) {
@@ -340,7 +366,7 @@ function drawShield(ctx, world) {
   ctx.beginPath();
   ctx.arc(0, 0, R, a - half, a + half);
   ctx.strokeStyle = C.rim;
-  ctx.lineWidth = 6.5;
+  ctx.lineWidth = 9.5;
   ctx.stroke();
 
   ctx.beginPath();
@@ -471,6 +497,24 @@ function drawSurge(ctx, world) {
   ctx.restore();
 }
 
+function drawHitShock(ctx, world) {
+  const h = world.hitShock;
+  if (!h || h.t <= 0) return;
+  const grow = 1 - h.t;
+  ctx.save();
+  ctx.globalAlpha = h.t * 0.7;
+  ctx.strokeStyle = C.danger;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(h.x, h.y, 10 + grow * 76, 0, TAU);
+  ctx.stroke();
+  ctx.globalAlpha = h.t * 0.35;
+  ctx.beginPath();
+  ctx.arc(h.x, h.y, 6 + grow * 44, 0, TAU);
+  ctx.stroke();
+  ctx.restore();
+}
+
 // ---------------------------------------------------------------- HUD
 
 function drawScore(ctx, value, cx, y) {
@@ -529,6 +573,11 @@ function drawHud(ctx, world, state) {
   drawScore(ctx, world.score, VIEW.cx, 66);
   const chainColor = world.mult > 1 ? C.amber : 'rgba(117,132,168,0.65)';
   spaced(ctx, `CHAIN ${world.combo}   ×${world.mult}`, VIEW.cx, 86, 10, 1.6, chainColor, 'center', 600);
+  const chainProgress = world.mult >= 8 ? 1 : (world.combo % 6) / 6;
+  ctx.fillStyle = 'rgba(117,132,168,0.22)';
+  ctx.fillRect(VIEW.cx - 64, 90, 128, 2);
+  ctx.fillStyle = world.mult > 1 ? C.amber : 'rgba(117,132,168,0.4)';
+  ctx.fillRect(VIEW.cx - 64, 90, 128 * chainProgress, 2);
 
   label(ctx, 'TIDE', 1232, 30, C.dim, 'right');
   spaced(ctx, String(world.wave).padStart(2, '0'), 1232, 64, 30, 2, C.ink, 'right', 700);
@@ -771,12 +820,13 @@ function drawTitle(ctx, now) {
   }
 
   const pulse = 0.55 + 0.45 * Math.sin(now * 3);
+  spaced(ctx, 'PERFECT CENTRE · BANKED EDGES · GRAZES PAY MOST', 104, 550, 9, 2.2, 'rgba(117,132,168,0.75)', 'left', 500);
   ctx.save();
   ctx.globalAlpha = pulse;
   spaced(ctx, 'CLICK OR PRESS ENTER TO LIGHT THE SUN', 104, 592, 13, 2.2, C.amber, 'left', 600);
   ctx.restore();
-  spaced(ctx, 'SEEDED RUNS · 60 FPS · NO NETWORK', 104, 678, 9, 2.2, 'rgba(117,132,168,0.6)', 'left', 500);
-  spaced(ctx, 'v1.0', 560, 678, 9, 2, 'rgba(117,132,168,0.45)', 'right', 500);
+  spaced(ctx, 'SEEDED RUNS · 60 FPS · NO NETWORK', 104, 678, 9, 2.2, 'rgba(117,132,168,0.75)', 'left', 500);
+  spaced(ctx, 'v1.0', 1240, 694, 9, 2, 'rgba(117,132,168,0.5)', 'right', 500);
 
   drawSigil(ctx, now);
 }
@@ -873,6 +923,7 @@ export function draw(ctx, world, state, now) {
     drawShield(ctx, world);
     drawSun(ctx, world, now);
     drawSurge(ctx, world);
+    drawHitShock(ctx, world);
     drawParticles(ctx, world);
     drawFloats(ctx, world);
   }
@@ -880,6 +931,12 @@ export function draw(ctx, world, state, now) {
 
   drawHud(ctx, world, state);
   if (state === 'play') drawBanner(ctx, world);
+  if (state === 'play' && world.hint > 0 && world.wave === 1) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, world.hint * 0.6);
+    spaced(ctx, 'CATCH SHARDS ON THE RIM · CENTRE IS A PERFECT RETURN', VIEW.cx, 636, 10, 1.8, 'rgba(255,227,160,0.85)', 'center', 500);
+    ctx.restore();
+  }
   if (state === 'title') drawTitle(ctx, now);
   if (state === 'over') drawOver(ctx, world, now);
 }

@@ -53,7 +53,7 @@ function fireHusk(world, h, t) {
   const base = Math.atan2(targetY - p.y, targetX - p.x);
   const speed = t.speed * HUSK_TYPES[h.type].speed * world.rng.range(0.94, 1.08);
   const spread = world.wave < 4 ? 0.025 : 0.01;
-  const throwOne = (offset, mul = 1, radius = 5.5) => {
+  const throwOne = (offset, mul = 1, radius = 6) => {
     createShard(world, p.x, p.y, base + offset + world.rng.range(-spread, spread), speed * mul, {
       hostile: true,
       r: radius,
@@ -62,13 +62,14 @@ function fireHusk(world, h, t) {
     });
   };
   if (h.type === 'fan') {
-    throwOne(-0.22);
+    throwOne(-0.18);
     throwOne(0);
-    throwOne(0.22);
+    throwOne(0.18);
   } else if (h.type === 'spiral') {
-    throwOne(h.phase);
-    throwOne(h.phase + Math.PI);
-    h.phase += 0.61;
+    const offset = Math.sin(h.phase) * 0.2;
+    throwOne(offset);
+    throwOne(offset + 0.3);
+    h.phase += 0.7;
   } else if (h.type === 'heavy') {
     throwOne(0, 1, 9.5);
   } else {
@@ -85,7 +86,7 @@ export function createShard(world, x, y, angle, speed, opts = {}) {
     vy: Math.sin(angle) * speed,
     angle,
     speed,
-    r: opts.r ?? 5.5,
+    r: opts.r ?? 6,
     hostile: opts.hostile ?? true,
     damage: opts.damage ?? 1,
     kind: opts.kind ?? 'bolt',
@@ -118,12 +119,17 @@ export function updateShard(world, s, dt) {
 
   if (!s.hostile) {
     if (s.life > 2.6) return false;
+    let killed = false;
     for (const h of [...world.husks]) {
       const p = huskPos(h);
-      if (Math.hypot(p.x - s.x, p.y - s.y) < h.r + s.r) {
-        damageHusk(world, h, s.damage, s.x, s.y);
-        return false;
+      if (Math.hypot(p.x - s.x, p.y - s.y) < h.r + s.r + 10) {
+        if (damageHusk(world, h, s.damage, s.x, s.y)) killed = true;
+        else return false;
       }
+    }
+    if (killed) {
+      s.life = Math.min(s.life, 1.4);
+      return true;
     }
     return true;
   }
@@ -150,8 +156,8 @@ export function updateShard(world, s, dt) {
     return false;
   }
 
-  // A shard that passed within 38 units and is now moving away was a close call.
-  if (!s.grazed && d < 38 && d > s.prevD + 0.15 && s.prevD < 38) {
+  // A shard that passed within 42 units and is now moving away was a close call.
+  if (!s.grazed && d < 42 && d > s.prevD + 0.15 && s.prevD < 42) {
     s.grazed = true;
     awardGraze(world, s.x, s.y);
     sfx.graze();
@@ -166,6 +172,7 @@ export function updateShard(world, s, dt) {
 function reflectShard(world, s, delta) {
   const sun = world.sun;
   const perfect = Math.abs(delta) < 0.085;
+  const banked = Math.abs(delta) > 0.27;
   const bank = Math.max(-1, Math.min(1, delta / SHIELD.half)) * 0.82;
   const out = sun.aim + bank;
   s.hostile = false;
@@ -180,7 +187,7 @@ function reflectShard(world, s, delta) {
   s.grazed = true;
   world.rimFlash = perfect ? 1.6 : 1;
   world.shake = Math.max(world.shake, perfect ? 5 : 2);
-  awardDeflect(world, s, perfect);
+  awardDeflect(world, s, perfect, banked);
   sfx.deflect(perfect);
   burst(world, s.x, s.y, perfect ? 12 : 6, perfect ? C.rimHot : C.rim, perfect ? 190 : 120, 2, 0.4);
 }
@@ -191,6 +198,7 @@ function hullHit(world, s) {
   sun.invuln = SUN.invuln;
   world.shake = 26;
   world.chipFlash = 1.4;
+  world.hitShock = { x: s.x, y: s.y, t: 1 };
   world.stats.hits++;
   world.lastCause = 'A shard reached the sun.';
   breakChain(world);
@@ -210,7 +218,7 @@ export function damageHusk(world, h, dmg, sx, sy) {
   const p = huskPos(h);
   if (h.hp > 0) {
     spark(world, sx, sy, C.violet, 6, 130);
-    return;
+    return false;
   }
   const at = world.husks.indexOf(h);
   if (at !== -1) world.husks.splice(at, 1);
@@ -220,6 +228,7 @@ export function damageHusk(world, h, dmg, sx, sy) {
   for (let i = 0; i < 3; i++) spawnEmber(world, p.x, p.y);
   world.shake = Math.max(world.shake, 7);
   sfx.kill();
+  return true;
 }
 
 export function spawnEmber(world, x, y) {

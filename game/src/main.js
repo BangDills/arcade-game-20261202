@@ -31,6 +31,7 @@ function createWorld(seed) {
     phase: 'idle',
     phaseTimer: 0,
     banner: { t: 0, wave: 1 },
+    hint: 0,
     husks: [],
     shards: [],
     embers: [],
@@ -50,6 +51,7 @@ function createWorld(seed) {
     shake: 0,
     rimFlash: 0,
     chipFlash: 0,
+    hitShock: { x: 0, y: 0, t: 0 },
     dead: false,
     lastCause: '',
   };

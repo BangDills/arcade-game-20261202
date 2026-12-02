@@ -22,12 +22,14 @@ export function addChain(world, n) {
   }
 }
 
-export function awardDeflect(world, s, perfect) {
+export function awardDeflect(world, s, perfect, banked) {
   addChain(world, 1);
-  const points = (perfect ? 40 : 22) * world.mult;
+  const base = perfect ? 42 : banked ? 30 : 22;
+  const points = base * world.mult;
   world.score += points;
   world.stats.reflects++;
-  float(world, s.x, s.y - 12, (perfect ? 'PERFECT +' : '+') + points, perfect ? C.rimHot : C.rim, perfect ? 17 : 13);
+  const tag = perfect ? 'PERFECT +' : banked ? 'BANK +' : '+';
+  float(world, s.x, s.y - 12, tag + points, perfect ? C.rimHot : banked ? C.friendly : C.rim, perfect ? 17 : 14);
 }
 
 export function awardGraze(world, x, y) {

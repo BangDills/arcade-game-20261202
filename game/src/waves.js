@@ -8,6 +8,7 @@ import { sfx } from './audio.js';
 export function beginRun(world) {
   world.wave = 1;
   world.husks.length = 0;
+  world.hint = 8;
   startWave(world);
 }
 
@@ -29,7 +30,7 @@ function composition(wave, count, rng) {
   if (wave >= 2) pool.push('fan');
   if (wave >= 3) pool.push('spiral');
   if (wave >= 4) pool.push('dart');
-  if (wave >= 6) pool.push('heavy');
+  if (wave >= 5) pool.push('heavy');
   const anchors = ['drone', 'fan', 'spiral', 'dart', 'heavy'];
   const out = [anchors[(wave - 1) % anchors.length]];
   for (let i = 1; i < count; i++) out.push(rng.pick(pool));
@@ -44,6 +45,7 @@ function composition(wave, count, rng) {
 
 export function updateWaves(world, dt) {
   if (world.banner.t > 0) world.banner.t -= dt;
+  if (world.hint > 0) world.hint -= dt;
   if (world.phase === 'clear') {
     world.phaseTimer -= dt;
     if (world.phaseTimer <= 0) {
